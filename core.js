@@ -41,6 +41,8 @@ function render(remote){
  if(remote&&m.contains(f)&&/INPUT|TEXTAREA|SELECT/.test(f.tagName)){stale=true;return}stale=false;
  const keep={},sc={};m.querySelectorAll('input[id]:not([data-i]),textarea[id]:not([data-i])').forEach(x=>{if(x.value&&x.type!=='file')keep[x.id]=x.value});m.querySelectorAll('[data-keep]').forEach(x=>sc[x.dataset.keep]=[x.scrollLeft,x.scrollTop]);
  const inm=m.contains(f),fid=inm?f.id:'',sel=fid&&/text|search|area/.test(f.type)?[f.selectionStart,f.selectionEnd]:null,key=x=>['a','id','k','n','v','d'].map(k=>x.dataset[k]).join('|'),fk=inm&&!fid&&f.dataset.a?key(f):'';
+ // Safari can jump to the top when the whole page is swapped: hold the height, then put the scroll back
+ const top=UI.enter?-1:scrollY,hold=()=>{if(top>=0&&Math.abs(scrollY-top)>1)scrollTo(0,top)};if(top>0)m.style.minHeight=m.offsetHeight+'px';
  const sn=snap();m.classList.toggle('enter',!!UI.enter);UI.enter=false;m.innerHTML=P[page]()+pageAfter();panel();
  for(const i in keep)if($(i))$(i).value=keep[i];
  m.querySelectorAll('[data-keep]').forEach(x=>{const s=sc[x.dataset.keep];if(s)[x.scrollLeft,x.scrollTop]=s});
@@ -49,7 +51,7 @@ function render(remote){
  $('nav').innerHTML=`<section>${ls(dash[1].slice(0,4))}</section>${groups.map(([t,l])=>`<section><h3>${t}</h3>${ls(l)}</section>`).join('')}<section>${ls(dash[1].slice(4))}</section>`;
  m.insertAdjacentHTML('afterbegin',`<nav class="sub" aria-label="${g[0]} pages">${ls(g[1])}</nav>`);const c=m.querySelector('.sub [aria-current]');if(c)c.parentNode.scrollLeft=c.offsetLeft-60;
  const tb=NAV.map(x=>`<a href="#${x[1][0][0]}" ${x===g?'aria-current="true"':''}>${x[0]}</a>`);tb.splice(2,0,btn('omni',ic('M12 5v14M5 12h14',24),'aria-label="Capture or find"','plus'));$('tabs').innerHTML=tb.join('');
- play(sn);
+ play(sn);m.style.minHeight='';hold();if(top>0)requestAnimationFrame(hold);
 }
 function go(){flushAll();const h=ALIAS[location.hash.slice(1)]||location.hash.slice(1),was=page+arg;if(h.startsWith('v-')&&get(h.slice(2))?.t==='video'){page='video';arg=h.slice(2)}else if(h.startsWith('p-')&&get(h.slice(2))?.t==='project'){page='project';arg=h.slice(2)}else if(h.startsWith('c-')&&get(h.slice(2))?.t==='client'){page='client';arg=h.slice(2)}else if(h.startsWith('n-')&&get(h.slice(2))?.t==='note'){arg=h.slice(2);const g=ng(get(arg));page=page==='notes'||!g?'notes':g==='Personal'?'notes-personal':'notes-others'}else{page=P[h]&&h!=='video'&&h!=='project'&&h!=='client'?h:'today';arg=''}if(page+arg!==was){if(innerWidth<=900)UI.np=false;UI.ng=undefined;$('main').innerHTML='';scrollTo(0,0);UI.enter=true;if($('dlg').open&&!dlg)$('dlg').close()}render()}
 A.shut=()=>{if(dlg)shut();else $('dlg').close()};
@@ -100,7 +102,7 @@ A.delForm=()=>{const i=dlg.id;shut(true);if(page==='video'&&i===arg)location.has
 A.lrm=el=>{const p=el.closest('.lr');if(p.parentNode.children.length>1)p.remove();else p.querySelector('[data-l]').value=''};
 A.pfx=el=>{dlg.photo='';el.closest('.pf').outerHTML=pfield('')};
 C.pf=async el=>{const d=dlg,f=el.files[0];if(!f)return;if(!navigator.onLine||needLogin)return toast('Adding a photo needs internet. Try again when you are online.');toast('Adding photo…');try{const p=await savePhoto(f);if(dlg!==d){dropPhoto(p);return}d.photo=p;d.fresh.push(p);$('dlg').querySelector('.pf').outerHTML=pfield(p);toast('Photo added')}catch(x){toast('That photo could not be added. Try a JPG or PNG.')}};
-A.flt=el=>{UI[el.dataset.n]=el.dataset.v;render()};
+A.flt=el=>{const n=el.dataset.n,v=el.dataset.v,t=n==='z'&&el.closest('.tl');UI[n]=v;if(!t)return render();t.outerHTML=timeline();document.querySelector(`.tl [data-v="${v}"]`)?.focus({preventScroll:true})};
 A.done=el=>{const o=get(el.dataset.id);put(o.id,{done:!o.done,at:o.done?undefined:today()})};
 F.quick=f=>{const i=f.querySelector('input'),v=i.value.trim();if(!v)return;i.value='';const{t,s,...d}=f.dataset;add(t,{title:v,...d})};
 // fields that save as you type

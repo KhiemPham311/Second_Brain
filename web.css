@@ -8,3 +8,4 @@ main>*{max-width:3200px}
 @container(min-width:1400px){.dash{grid-template-columns:repeat(4,minmax(0,1fr))}.w3{grid-column:span 3}}
 @container(min-width:1800px){.dash{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(min-width:1700px){.cards:not(.im){grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}.side{grid-template-columns:minmax(0,1fr) 360px}.notes{grid-template-columns:320px minmax(0,1fr)}.cd{min-height:max(120px,calc((100vh - 230px)/6))}.cd span{line-height:1.5}}
+html{overflow-anchor:none}
