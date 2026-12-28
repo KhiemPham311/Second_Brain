@@ -7,10 +7,12 @@ function snap(){
  for(const[k,el]of keyed(KEYS,x=>x.dataset.fk)){if(r.size>160)break;const b=el.getBoundingClientRect();r.set(k,[b.left,b.top])}
  for(const[k,el]of keyed('main [role=checkbox]',ckey))c.set(k,el.getAttribute('aria-checked')==='true');
  return{r,c,b:[...document.querySelectorAll('main .bar i')].map(i=>i.style.width),s:document.querySelector('main .strip [aria-current]')?.dataset.v}}
-function play(o){
+// large screens show everything bigger (--z in web.css), so measured distances are turned back into page units
+const zf=()=>{const s=$('main');return s.offsetWidth?s.getBoundingClientRect().width/s.offsetWidth:1};
+function play(o){const z=zf();
  mark();document.querySelectorAll('textarea.ttl').forEach(grow);if(!o)return;
  const now=keyed(KEYS,x=>x.dataset.fk),d=new Map(),fresh=now.size-o.r.size;let i=0;
- for(const[k,el]of now){const w=o.r.get(k);if(!w)continue;const b=el.getBoundingClientRect();d.set(el,[w[0]-b.left,w[1]-b.top])}
+ for(const[k,el]of now){const w=o.r.get(k);if(!w)continue;const b=el.getBoundingClientRect();d.set(el,[(w[0]-b.left)/z,(w[1]-b.top)/z])}
  for(const[k,el]of now){if(++i>160)break;
   if(!d.has(el)){if(o.r.size&&fresh<6)el.animate([{opacity:0,transform:'translateY(-6px)'},{opacity:1,transform:'none'}],{duration:280,easing:EASE});continue}
   let[x,y]=d.get(el);const p=el.parentElement.closest('[data-fk]');if(p&&d.has(p)){x-=d.get(p)[0];y-=d.get(p)[1]}
@@ -19,7 +21,7 @@ function play(o){
  const bars=[...document.querySelectorAll('main .bar i')];if(bars.length===o.b.length)bars.forEach((el,n)=>{if(el.style.width!==o.b[n])el.animate([{width:o.b[n]},{width:el.style.width}],{duration:600,easing:EASE})});
  const s=document.querySelector('main .strip [aria-current]');if(s&&o.s&&s.dataset.v!==o.s)s.classList.add('just')}
 // the small red line that slides along the sidebar
-function mark(){const m=$('mark'),a=document.querySelector('#nav [aria-current]');if(!a||!a.offsetParent){m.style.opacity=0;return}const s=$('side'),y=a.getBoundingClientRect().top-s.getBoundingClientRect().top+s.scrollTop+a.offsetHeight/2;if(!m.dataset.on){m.style.transition='none';m.dataset.on=1;setTimeout(()=>m.style.transition='',50)}m.style.opacity=1;m.style.transform=`translateY(${y}px)`}
+function mark(){const m=$('mark'),a=document.querySelector('#nav [aria-current]');if(!a||!a.offsetParent){m.style.opacity=0;return}const s=$('side'),y=(a.getBoundingClientRect().top-s.getBoundingClientRect().top)/zf()+s.scrollTop+a.offsetHeight/2;if(!m.dataset.on){m.style.transition='none';m.dataset.on=1;setTimeout(()=>m.style.transition='',50)}m.style.opacity=1;m.style.transform=`translateY(${y}px)`}
 // titles wrap instead of being cut off
 const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+'px'};
 document.addEventListener('input',ev=>{if(ev.target.matches?.('textarea.ttl'))grow(ev.target)});

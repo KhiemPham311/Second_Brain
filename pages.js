@@ -1,7 +1,7 @@
 // ---------- Today: the coming weeks as an editing timeline ----------
 const ZOOM={'2 weeks':[14,2],'6 weeks':[42,7],'3 months':[91,14]};
 function timeline(){
- const z=ZOOM[UI.z]?UI.z:'6 weeks',[N,tick]=ZOOM[z],s=addD(today(),-2),end=addD(s,N-1),cs=getComputedStyle($('main')),room=Math.max(580,Math.min(1180,$('main').clientWidth-parseFloat(cs.paddingLeft)*2))-76,dw=room/N,clips=[];
+ const z=ZOOM[UI.z]?UI.z:'6 weeks',[N,tick]=ZOOM[z],s=addD(today(),-2),end=addD(s,N-1),cs=getComputedStyle($('main')),room=Math.max(580,Math.min(1480,$('main').clientWidth-parseFloat(cs.paddingLeft)*2))-76,dw=room/N,clips=[];
  const c=(o,a,b)=>{if(!a||!b||b<s||a>end)return;clips.push({o,ex:o.t==='project'&&examOf(o)&&b<=end,l:o.title,a:Math.max(0,diff(s,a)),b:Math.min(N-1,diff(s,b))})};
  for(const o of S.values())switch(o.t){case'event':if(!o.repeat&&!(o.kind==='Exam'&&prep(o)&&prep(o).status!=='Finished'))c(o,o.date,o.to||o.date);break;
   case'video':if(o.stage!=='Out')c(o,o.shoot||o.date,o.date||o.shoot);break;case'job':if(o.stage!=='Paid')c(o,o.shoot||o.date,o.date||o.shoot);break;
