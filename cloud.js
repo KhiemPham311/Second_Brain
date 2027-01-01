@@ -85,3 +85,7 @@ function updates(){const sw=navigator.serviceWorker;let had=!!sw.controller,due=
  sw.addEventListener('controllerchange',()=>{if(!had){had=true;return}due=true;swap()});
  sw.register('sw.js',{updateViaCache:'none'}).then(r=>{reg=r;look()}).catch(()=>{});
  document.addEventListener('visibilitychange',()=>{swap();if(!document.hidden)look()});document.addEventListener('focusout',()=>setTimeout(swap,300));setInterval(()=>{swap();look()},15000)}
+
+// Setup: throw away the saved copy of the app, never the data, and load the newest one
+A.upd=async el=>{if(!navigator.onLine)return toast('You are offline. Try again with internet.');flushAll();el.disabled=true;el.textContent='Updating…';try{const r=await fetch('index.html',{cache:'reload'});if(!r.ok)throw 0;for(const k of await caches.keys())if(k.startsWith('second-brain-'))await caches.delete(k);await(await navigator.serviceWorker?.getRegistration())?.unregister();setTimeout(()=>location.reload(),300)}catch(x){el.disabled=false;el.textContent='Get the newest version';toast('The new version could not be reached. Try again in a minute.')}};
+const appV=()=>{globalThis.caches?.keys().then(l=>{const v=l.filter(k=>k.startsWith('second-brain-')).pop(),n=$('appv');if(n&&v)n.textContent='Version '+v.slice(13,19)}).catch(()=>{})};
