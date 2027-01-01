@@ -6,8 +6,10 @@ const fshow=t=>t.len?Math.ceil(Math.max(0,t.len*6e4-fel(t))/1000)*1000:Math.floo
 const planned=o=>{if(!o?.start||!o.end)return 0;const m=s=>{const[a,b]=s.split(':');return a*60+ +b};return Math.max(0,m(o.end)-m(o.start))};
 
 // staying awake: the browser only allows this while the app can be seen, so it is asked for again each time it comes back
-let wl=null,wlb=false;async function awake(){const on=!!TM().run&&fpref('awake')&&!document.hidden&&'wakeLock'in navigator;if(!on){const w=wl;wl=null;w?.release().catch(()=>{})}else if(!wl&&!wlb){wlb=true;try{const w=await navigator.wakeLock.request('screen');wl=w;w.addEventListener('release',()=>{if(wl===w)wl=null;fnote()})}catch(x){}wlb=false;if(!TM().run||!fpref('awake')){wl?.release().catch(()=>{});wl=null}}fnote()}
-const fnote=()=>{const n=$('fawake');if(n)n.textContent=!fpref('awake')?'':!('wakeLock'in navigator)?'This browser cannot keep the screen awake.':wl?'Your screen stays on while this window is visible.':TM().run?'Your screen can turn off right now.':''};
+// it also stays awake for as long as the Record page is open
+const stay=()=>!!TM().run&&fpref('awake')||page==='record';
+let wl=null,wlb=false;async function awake(){const on=stay()&&!document.hidden&&'wakeLock'in navigator;if(!on){const w=wl;wl=null;w?.release().catch(()=>{})}else if(!wl&&!wlb){wlb=true;try{const w=await navigator.wakeLock.request('screen');wl=w;w.addEventListener('release',()=>{if(wl===w)wl=null;fnote()})}catch(x){}wlb=false;if(!stay()){wl?.release().catch(()=>{});wl=null}}fnote()}
+const fnote=()=>{const n=$('fawake');if(n)n.textContent=!stay()?'':!('wakeLock'in navigator)?'This browser cannot keep the screen awake.':wl?'Your screen stays on while this window is visible.':'Your screen can turn off right now.'};
 
 // the sound is booked ahead, because browsers slow down timers in the background
 let ac=null,bell=null,bellAt=0;
@@ -28,7 +30,7 @@ function fstop(up){const t=TM();if(!t.began)return;const ms=t.len?Math.min(fel(t
 let ft='',fhold=Date.now()+8000;function ftick(){if(!ready)return;const t=TM(),ov=t.run&&t.len?fel(t)-t.len*6e4:-1;if(ov>=0&&!(ov>3000&&navigator.onLine&&Date.now()<fhold))return fstop(true);
  const s=t.began?clk(fshow(t)):'',c=$('fclk'),l=$('fline');if(c&&s)c.textContent=s;document.querySelectorAll('.fnav').forEach(b=>{if(b.textContent!==s)b.textContent=s});if(l&&t.began&&t.len)l.style.width=Math.min(100,fel(t)/t.len/600)+'%';
  const h=s?s+(t.run?'':' paused')+(fname(t)?', '+fname(t):''):'Second brain';if(h!==ft)document.title=ft=h;
- const k=[t.began,t.run,t.len].join();if(k!==ftick.k){ftick.k=k;if(ac)book()}if(!!wl!==!!(t.run&&fpref('awake')&&!document.hidden))awake()}
+ const k=[t.began,t.run,t.len].join();if(k!==ftick.k){ftick.k=k;if(ac)book()}if(!!wl!==(stay()&&!document.hidden))awake()}
 setInterval(ftick,500);document.addEventListener('visibilitychange',()=>{if(!document.hidden)fhold=Date.now()+8000;ftick();awake()});
 
 const fpick=()=>get(UI.ft)&&!get(UI.ft).done?get(UI.ft):null;
