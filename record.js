@@ -27,7 +27,7 @@ setInterval(()=>{if(page!=='record')return;const c=document.querySelectorAll('.s
 
 // the controls
 const RL={gs:['Speed',0,100,1,''],size:['Size',10,100,1,''],blur:['Out of focus',0,100,1,''],k:['White balance',2500,10000,100,' K'],br:['Brightness',5,100,1,' %'],fs:['Text size',5,100,1,''],wpm:['Speed',60,240,5,' words a minute']};
-const rg=(k,s)=>{const[l,a,b,st,u]=RL[k];return`<label class="srg"><span>${l}<output data-o="${k}">${s[k]+u}</output></span><input type="range" class="r-${k}" min="${a}" max="${b}" step="${st}" value="${s[k]}" data-i="sr" data-k="${k}"></label>`};
+const rg=(k,s)=>{const[l,a,b,st,u]=RL[k];return`<label class="srg"><span>${l}<output data-o="${k}">${s[k]+u}</output></span><input type="range" class="r-${k}" min="${a}" max="${b}" step="${st}" value="${s[k]}" data-i="sr" data-k="${k}" aria-label="${l}"></label>`};
 const rc=(k,o,s)=>`<div class="chips">${o.map(([v,l])=>btn('sset',l,`data-k="${k}" data-v="${v}" aria-pressed="${s[k]===v}"`,'chip')).join('')}</div>`,rt=(k,l,s)=>btn('stog',l,`data-k="${k}" aria-pressed="${!!s[k]}"`,'chip');
 const sws=(k,o,s)=>`<div class="sws">${o.map(([v,l])=>`<button data-a="sset" data-k="${k}" data-v="${v}" aria-label="${l}" title="${l}" aria-pressed="${s[k]===v}"><i style="background:${v||rgb(kelvin(s.k))}"></i></button>`).join('')}<label ${o.some(x=>x[0]===s[k])?'':'data-on'} title="Your own colour"><input type="color" value="${s[k]||'#ffffff'}" data-i="sr" data-k="${k}" aria-label="Your own colour"></label></div>`;
 const GC=[['#e5482f','Red'],['#ff8a1f','Orange'],['#ffd27a','Warm light'],['#00b894','Green'],['#00b4d8','Cyan'],['#1e5bff','Blue'],['#7b3ff2','Purple'],['#ff2d8f','Pink']];

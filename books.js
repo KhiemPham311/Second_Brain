@@ -1,7 +1,7 @@
 // ---------- Habits: when and where, a small version, never miss twice, who it makes you ----------
 const lastDone=h=>Object.keys(h.log||{}).filter(d=>d<=today()).sort().at(-1),gap=h=>Math.ceil(7/Math.min(7,Math.max(1,+h.goal||7)));
 const slipped=h=>{const l=lastDone(h);return!!l&&diff(l,today())>gap(h)};
-const cue=h=>[h.cue&&'After '+h.cue,h.place].filter(Boolean).join(', '),votes=h=>Object.keys(h.log||{}).length;
+const cue=h=>[h.cue&&'After '+h.cue.replace(/^after\s+/i,''),h.place].filter(Boolean).join(', '),votes=h=>Object.keys(h.log||{}).length;
 A.tiny=el=>{const h=get(el.dataset.id),d=el.dataset.d||today(),was=h.log;put(h.id,{log:{...h.log,[d]:2}});toast('Small version done. It counts.',()=>put(h.id,{log:was||{}}))};
 const hrow=(h,d=today())=>{const v=h.log?.[d],s=!v&&slipped(h),sub=v===2?'Small version done':s?`<span class="red">Missed last time. Don't miss twice.</span>`:e(cue(h));return`<div class="row ${v?'done':''}" data-fk="h-${h.id}">${ck('hab',v,h.title,`data-id="${h.id}" data-d="${d}"`)}<span class="t">${e(h.title)}${sub?`<small>${sub}</small>`:''}</span>${h.tiny&&!v?btn('tiny',e(h.tiny),`data-id="${h.id}" title="Do the two-minute version"`,'lnk sm'):''}</div>`};
 const hsort=a=>a.sort((x,y)=>slipped(y)-slipped(x)||!!x.log?.[today()]-!!y.log?.[today()]);
