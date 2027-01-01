@@ -34,7 +34,7 @@ A.prac=()=>{const v=svid(rp()),c=chunks(v),tot=c.reduce((a,x)=>a+words(x),0);if(
 A.pnext=()=>ov.next();A.pagain=()=>{ov.st='ready';opaint()};
 
 // ---------- Saved looks for the Record page; these sync ----------
-const LK=['scene','pos','size','blur','sec','bg','words','k','tint','br','shape','on','marks','fs','mir'],lkeys=s=>s.mode==='bg'?LK.slice(0,7):s.mode==='light'?LK.slice(7):['marks','fs','mir'],lpick=s=>Object.fromEntries(['mode',...lkeys(s)].map(k=>[k,s[k]]));
+const LK=['g1','g2','gb','gs','gd','scene','pos','size','blur','sec','bg','words','k','tint','br','shape','on','marks','fs','mir'],lkeys=s=>s.mode==='bg'?LK.slice(0,12):s.mode==='light'?LK.slice(12):['marks','fs','mir'],lpick=s=>Object.fromEntries(['mode',...lkeys(s)].map(k=>[k,s[k]]));
 const MN={bg:'Background',light:'Key light',script:'Script'};
 function looks(s){const l=opt('looks',[]),now=JSON.stringify(lpick(s));return`<section class="p" style="margin-top:34px"><header><h2>Saved looks</h2></header>${l.map(x=>`<div class="row"><button class="t fo" data-a="lkuse" data-id="${x.id}" aria-pressed="${JSON.stringify(lpick({...RD,...x.s}))===now}">${e(x.n)}<small>${MN[x.s.mode]}</small></button>${btn('lkdel',ic(IC.x,16),`data-id="${x.id}" aria-label="Delete ${e(x.n)}"`,'ic')}</div>`).join('')}<form class="qa" data-s="lkadd"><input id="lkn" placeholder="Name this setup to save it" aria-label="Name this setup to save it" autocomplete="off" maxlength="60"><button class="btn">Save</button></form></section>`}
 F.lkadd=()=>{const i=$('lkn'),n=i.value.trim();if(!n)return;i.value='';const l=opt('looks',[]).filter(x=>x.n.toLowerCase()!==n.toLowerCase());put('settings',{t:'settings',looks:[...l,{id:nid(),n,s:lpick(rp())}]});toast('Look saved')};
