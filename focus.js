@@ -7,7 +7,7 @@ const planned=o=>{if(!o?.start||!o.end)return 0;const m=s=>{const[a,b]=s.split('
 
 // staying awake: the browser only allows this while the app can be seen, so it is asked for again each time it comes back
 // it also stays awake for as long as the Record page is open
-const stay=()=>!!TM().run&&fpref('awake')||page==='record';
+let ov=null;const stay=()=>!!TM().run&&fpref('awake')||page==='record'||!!ov?.wake;
 let wl=null,wlb=false;async function awake(){const on=stay()&&!document.hidden&&'wakeLock'in navigator;if(!on){const w=wl;wl=null;w?.release().catch(()=>{})}else if(!wl&&!wlb){wlb=true;try{const w=await navigator.wakeLock.request('screen');wl=w;w.addEventListener('release',()=>{if(wl===w)wl=null;fnote()})}catch(x){}wlb=false;if(!stay()){wl?.release().catch(()=>{});wl=null}}fnote()}
 const fnote=()=>{const n=$('fawake');if(n)n.textContent=!stay()?'':!('wakeLock'in navigator)?'This browser cannot keep the screen awake.':wl?'Your screen stays on while this window is visible.':'Your screen can turn off right now.'};
 

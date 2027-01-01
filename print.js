@@ -1,7 +1,8 @@
 // ---------- Script and shot list as a PDF, in screenplay format on A4 ----------
 let kit_;
 const b64=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const a=new Uint8Array(await r.arrayBuffer());let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode(...a.subarray(i,i+8192));return btoa(s)};
-const pdfKit=()=>kit_??=(async()=>{if(!window.jspdf)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/jspdf.js';s.onload=ok;s.onerror=no;document.head.append(s)});return Promise.all(['courier','courier-bold','fallback','fallback-bold'].map(n=>b64('fonts/'+n+'.ttf')))})().catch(x=>{kit_=null;throw x});
+const pdfLib=async()=>{if(!window.jspdf)await new Promise((ok,no)=>{const s=document.createElement('script');s.src='vendor/jspdf.js';s.onload=ok;s.onerror=no;document.head.append(s)})};
+const pdfKit=()=>kit_??=(async()=>{await pdfLib();return Promise.all(['courier','courier-bold','fallback','fallback-bold'].map(n=>b64('fonts/'+n+'.ttf')))})().catch(x=>{kit_=null;throw x});
 async function makePdf(v,o){
  const f=await pdfKit(),d=new window.jspdf.jsPDF({unit:'pt',format:'a4',compress:true}),W=595.28,H=841.89,CW=7.2,LH=15,top=76,bot=H-72;
  [['c','normal'],['c','bold'],['x','normal'],['x','bold']].forEach(([n,s],i)=>{d.addFileToVFS(i+'.ttf',f[i]);d.addFont(i+'.ttf',n,s)});

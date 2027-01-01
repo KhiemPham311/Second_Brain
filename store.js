@@ -7,7 +7,7 @@ const get=id=>S.get(id);
 function put(id,patch,quiet){if(!ready)return;const was=S.get(id),o=was||{id,c:Date.now()},n={...o,...patch,id,u:Date.now()};for(const k in n)if(n[k]===undefined)delete n[k];S.set(id,n);changed(id,was);if(!quiet)render();return n}
 const add=(t,o,quiet)=>put(nid(),{t,...o},quiet);
 function del(id){if(!ready)return;const o=S.get(id);if(!o)return;let undone=false;S.delete(id);changed(id);render();
- toast('Deleted',()=>{undone=true;S.set(id,o);changed(id);render()});if(o.photo)setTimeout(()=>{if(!undone)dropPhoto(o.photo)},9000)}
+ toast('Deleted',()=>{undone=true;S.set(id,o);changed(id);render()});const ph=[o.photo,...(Array.isArray(o.board)?o.board:[])].filter(x=>/^a:/.test(x||''));if(ph.length)setTimeout(()=>{if(!undone)ph.forEach(dropPhoto)},9000)}
 const retry=()=>{for(const id of[...failed])if(!running.has(id)){dirty.add(id);flush(id)}};
 function syncS(){const off=!navigator.onLine,wait=running.size||dirty.size;$('rec').className=saveErr?'bad':wait?'busy':'';
  $('sync').textContent=!ready?'':off?(failed.size||wait?'Offline, will sync later':'Offline'):needLogin?'Sign in to sync':failed.size?(saveErr?'Not saved yet':'Waiting to sync'):wait?'Saving…':'Saved and synced'}
